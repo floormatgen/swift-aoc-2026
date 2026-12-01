@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.4
 import PackageDescription
 
 let dependencies: [Target.Dependency] = [
@@ -9,7 +9,12 @@ let dependencies: [Target.Dependency] = [
 
 let package = Package(
   name: "AdventOfCode",
-  platforms: [.macOS(.v13), .iOS(.v16), .watchOS(.v9), .tvOS(.v16)],
+  platforms: [
+    .macOS(.v27),
+    .iOS(.v27),
+    .watchOS(.v27),
+    .tvOS(.v27),
+  ],
   dependencies: [
     .package(
       url: "https://github.com/apple/swift-algorithms.git",

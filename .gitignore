@@ -1,3 +1,4 @@
+# SwiftPM
 .DS_Store
 /.build
 /Packages
@@ -9,3 +10,6 @@ DerivedData/
 lcov.info
 Package.resolved
 Sources/Data/Day*.txt
+
+# VSCode
+.vscode/
