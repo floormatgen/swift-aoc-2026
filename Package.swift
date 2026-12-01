@@ -18,16 +18,16 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/apple/swift-algorithms.git",
-      .upToNextMajor(from: "1.2.0")),
+      .upToNextMajor(from: "1.2.1")),
     .package(
       url: "https://github.com/apple/swift-collections.git",
-      .upToNextMajor(from: "1.1.4")),
+      .upToNextMajor(from: "1.7.7")),
     .package(
       url: "https://github.com/apple/swift-argument-parser.git",
-      .upToNextMajor(from: "1.5.0")),
+      .upToNextMajor(from: "1.8.2")),
     .package(
       url: "https://github.com/swiftlang/swift-format.git",
-      .upToNextMajor(from: "600.0.0"))
+      .upToNextMajor(from: "604.0.0"))
   ],
   targets: [
     .executableTarget(
