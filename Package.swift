@@ -27,7 +27,7 @@ let package = Package(
       .upToNextMajor(from: "1.8.2")),
     .package(
       url: "https://github.com/swiftlang/swift-format.git",
-      .upToNextMajor(from: "604.0.0"))
+      .upToNextMajor(from: "604.0.0")),
   ],
   targets: [
     .executableTarget(
