@@ -259,6 +259,7 @@ struct Day06: AdventDay {
       return firstRow.count
     }
     
+    @available(*, unavailable, message: "Use adaptor instead")
     mutating func rotate() {
       precondition(nodes.count > 0, "Cannot rotate empty grid")
       
@@ -290,48 +291,146 @@ struct Day06: AdventDay {
       
   }
   
+  struct GridAdaptor {
+    private let base: Grid
+    private var orientation: Orientation = .up
+    private var isFlipped: Bool = false
+    
+    enum Orientation {
+      case up
+      case right
+      case down
+      case left
+      
+      mutating func rotate() {
+        switch self {
+        case .up:
+          self = .right
+        case .right:
+          self = .down
+        case .down:
+          self = .left
+        case .left:
+          self = .up
+        }
+      }
+    }
+    
+    init(_ base: Grid) {
+      self.base = base
+    }
+    
+    subscript(position: Coordinate) -> Int {
+      get { self[position.y, position.x] }
+    }
+    
+    subscript(y: Int, x: Int) -> Int {
+      get {
+        var y: Int = y
+        
+        /// Account for a flipped board
+        if isFlipped {
+          y = rowCount - 1 - y
+        }
+        
+        switch orientation {
+        case .up:
+          return base.nodes[y][x]
+        case .right:
+          return base.nodes[x][y]
+        case .down:
+          return base.nodes[base.rowCount - y - 1][base.colCount - x - 1]
+        case .left:
+          return base.nodes[base.colCount - x - 1][base.rowCount - y - 1]
+        }
+        
+      }
+    }
+    
+    mutating func rotate() {
+      orientation.rotate()
+    }
+    
+    mutating func flip() {
+      isFlipped.toggle()
+    }
+    
+    var colCount: Int {
+      switch orientation {
+      case .up, .down:
+        return base.colCount
+      case .right, .left:
+        return base.rowCount
+      }
+    }
+    
+    var rowCount: Int {
+      switch orientation {
+      case .up, .down:
+        return base.rowCount
+      case .right, .left:
+        return base.colCount
+      }
+    }
+    
+    func coordinates(for node: Int) -> Coordinate? {
+      for y in 0..<base.rowCount {
+        for x in 0..<base.colCount {
+          guard self[y, x] == node else { continue }
+          return Coordinate(y: y, x: x)
+        }
+      }
+      return nil
+    }
+    
+  }
+  
   func part1() async throws -> Any {
     let grid = Grid(from: connections)
     return grid.middle
   }
   
   func part2() async throws -> Any {
-    var grid = Grid(from: connections)
+    var grid = GridAdaptor(Grid(from: connections))
     
     /// Get the coordinates relative to each other
     let position1 = Coordinate(y: 30, x: 47)
     let offset2 = Coordinate(y: 59 - 30, x: 29 - 47)
     let offset3 = Coordinate(y: 35 - 30, x: 56 - 47)
     
-    rotationLoop: for _ in 0..<3 {
-      defer { grid.rotate() }
+    for _ in 0..<2 {
+      defer { grid.flip() }
       
-      for y in 0..<grid.rowCount {
-        for x in 0..<grid.colCount {
-          
-          /// Find the node with id `1`
-          guard grid.nodes[y][x] == 1 else { continue }
-          
-          /// See if the offsets are in bounds
-          guard (0..<grid.rowCount).contains(offset2.y + y),
-                (0..<grid.colCount).contains(offset2.x + x),
-                (0..<grid.rowCount).contains(offset2.y + y),
-                (0..<grid.colCount).contains(offset2.x + x) else { continue rotationLoop }
-          
-          /// See if the values match
-          guard grid.nodes[offset2.y + y][offset2.x + x] == 2,
-                grid.nodes[offset3.y + y][offset3.x + x] == 3 else { continue rotationLoop }
-          
-          /// If the values match, try to find `2026`
-          var gridCoordinates = grid.coordinates(for: 2026)!
-          
-          /// Convert grid coordinates
-          gridCoordinates.y -= y
-          gridCoordinates.y += position1.y
-          gridCoordinates.x -= x
-          gridCoordinates.x += position1.x
-          
-          return gridCoordinates
+      rotationLoop: for _ in 0..<3 {
+        defer { grid.rotate() }
+        
+        for y in 0..<grid.rowCount {
+          for x in 0..<grid.colCount {
+            
+            /// Find the node with id `1`
+            guard grid[y, x] == 1 else { continue }
+            
+            /// See if the offsets are in bounds
+            guard (0..<grid.rowCount).contains(offset2.y + y),
+                  (0..<grid.colCount).contains(offset2.x + x),
+                  (0..<grid.rowCount).contains(offset2.y + y),
+                  (0..<grid.colCount).contains(offset2.x + x) else { continue rotationLoop }
+            
+            /// See if the values match
+            guard grid[offset2.y + y, offset2.x + x] == 2,
+                  grid[offset3.y + y, offset3.x + x] == 3 else { continue rotationLoop }
+            
+            /// If the values match, try to find `2026`
+            var gridCoordinates = grid.coordinates(for: 2026)!
+            
+            /// Convert grid coordinates
+            gridCoordinates.y -= y
+            gridCoordinates.y += position1.y
+            gridCoordinates.x -= x
+            gridCoordinates.x += position1.x
+            
+            return gridCoordinates
+          }
         }
       }
     }
