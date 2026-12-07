@@ -5,6 +5,7 @@ let dependencies: [Target.Dependency] = [
   .product(name: "Algorithms", package: "swift-algorithms"),
   .product(name: "Collections", package: "swift-collections"),
   .product(name: "ArgumentParser", package: "swift-argument-parser"),
+  .product(name: "Subprocess", package: "swift-subprocess"),
 ]
 
 let package = Package(
@@ -28,12 +29,18 @@ let package = Package(
     .package(
       url: "https://github.com/swiftlang/swift-format.git",
       .upToNextMajor(from: "604.0.0")),
+    .package(
+      url: "https://github.com/swiftlang/swift-subprocess.git",
+      .upToNextMajor(from: "1.0.2")),
   ],
   targets: [
     .executableTarget(
       name: "AdventOfCode",
       dependencies: dependencies,
-      resources: [.copy("Data")]
+      resources: [
+        .copy("Data"),
+        .copy("Scripts"),
+      ]
     ),
     .testTarget(
       name: "AdventOfCodeTests",

@@ -13,3 +13,6 @@ Sources/Data/Day*.txt
 
 # VSCode
 .vscode/
+
+# Python
+.venv/
