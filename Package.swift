@@ -40,7 +40,7 @@ let package = Package(
       resources: [
         .copy("Data"),
         .copy("Scripts"),
-      ]
+      ],
     ),
     .testTarget(
       name: "AdventOfCodeTests",
